@@ -93,3 +93,11 @@ test('malformed replay data is rejected without running its test command',async(
     assert.equal(run.status,2);assert.deepEqual(await readdir(root),['bad.json']);
   }finally{await rm(root,{recursive:true,force:true});}
 });
+
+test('plan previews both merge orders without a repository',()=>{
+  const result=cli(['plan','2']);
+  assert.equal(result.status,0,result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).map((cell:{id:string})=>cell.id),
+    ['base','single-0','single-1','pair-0-1','pair-1-0']);
+  assert.equal(cli(['plan','6']).status,2);
+});
