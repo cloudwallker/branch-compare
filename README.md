@@ -28,6 +28,8 @@ Open `demo-report/report.html` in a browser. The report contains **10 checks**, 
 
 `demo-repo`, `demo-report`, and the replay directory below must be new directories. Here the report is outside the scanned `demo-repo` Git repository.
 
+`branch-compare summary ./report/report.json` prints status counts and interaction-failure cell IDs from a saved report. Its exit code matches the recorded scan.
+
 ## Scan your branches
 
 From the Branch Compare checkout:

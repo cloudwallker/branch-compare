@@ -28,6 +28,8 @@ node dist/cli.js run --repo ./demo-repo --base main --ref lower-quota --ref docs
 
 `demo-repo`、`demo-report` 及下文的复现目录都必须是尚不存在的新目录。此处报告位于被扫描的 `demo-repo` Git 仓库之外。
 
+运行 `branch-compare summary ./report/report.json` 可查看各状态的格数和组合失败的格子 ID，退出码沿用报告中的扫描结果。
+
 ## 检查自己的分支
 
 在 Branch Compare 项目目录中执行：

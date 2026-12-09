@@ -3,13 +3,17 @@ import { makePlan,validateCommand } from './model.ts';
 import type { Locale,TestCommand } from './types.ts';
 
 type Common={repo:string;out:string;locale:Locale};
-export type CliArguments={mode:'help'}|{mode:'version'}|
+export type CliArguments={mode:'help'}|{mode:'version'}|{mode:'summary';report:string}|
   (Common&{mode:'run';base:string;refs:string[];command:TestCommand;timeoutMs:number})|
   (Common&{mode:'reproduce';report:string;cell:string;command?:TestCommand;timeoutMs?:number});
 export function parseCli(input:string[]):CliArguments {
   if(input.length===0||input[0]==='help')return {mode:'help'};
   if(input[0]==='version'||input[0]==='--version')return {mode:'version'};
   if(input[0]==='--help')return {mode:'help'};
+  if(input[0]==='summary'){
+    if(input.length!==2||!input[1]?.trim())throw new Error('Use summary with a report JSON path.');
+    return {mode:'summary',report:input[1]};
+  }
   const mode=input[0];if(mode!=='run'&&mode!=='reproduce')throw new Error('Use run, reproduce or help.');
   const tail=input.slice(1),separator=tail.indexOf('--');
   const options=separator<0?tail:tail.slice(0,separator),argv=separator<0?undefined:tail.slice(separator+1);
@@ -42,6 +46,9 @@ export function parseCli(input:string[]):CliArguments {
   return {...common,mode,report:values.report,cell:values.cell,command,timeoutMs};
 }
 export const helpText=`Branch Compare — test branches and their ordered combinations
+
+Summarize a saved result without running Git or tests:
+  branch-compare summary ./report/report.json
 
 Run:
   branch-compare run --repo ./repo --base main --ref A --ref C --out ./report -- node --test
