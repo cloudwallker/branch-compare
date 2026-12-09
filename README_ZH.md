@@ -28,6 +28,8 @@ node dist/cli.js run --repo ./demo-repo --base main --ref lower-quota --ref docs
 
 `demo-repo`、`demo-report` 及下文的复现目录都必须是尚不存在的新目录。此处报告位于被扫描的 `demo-repo` Git 仓库之外。
 
+运行 `branch-compare summary ./report/report.json` 可查看各状态的格数和组合失败的格子 ID，退出码沿用报告中的扫描结果。
+
 ## 检查自己的分支
 
 在 Branch Compare 项目目录中执行：
@@ -125,3 +127,5 @@ GitHub Actions 在 Ubuntu 和 Windows 上使用 Node.js 24 执行单元及集成
 Branch Compare 是独立设计和实现的分支交互测试工具。工作流程探索参考了 [Orca 的并行工作树](https://github.com/stablyai/orca)与 [agent-worktree 的隔离式代理工作流程](https://github.com/nekocode/agent-worktree)。
 
 [MIT 许可证](LICENSE) · Copyright © 2026 cloudwallker。
+
+用 `branch-compare plan 3` 可在创建工作树或执行测试前查看三个候选分支的 JSON 测试矩阵。支持 2–5 个候选分支。

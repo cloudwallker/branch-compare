@@ -23,6 +23,9 @@ test('actual CLI finds a no-conflict interaction and replays pinned commits afte
     const args=['run','--repo',repo,'--base','main','--ref','lower-quota','--ref','docs','--ref','larger-request','--out',out,'--','node','--test','check.test.mjs'];
     const run=cli(args);assert.equal(run.status,1,run.stderr);
     const report=JSON.parse(await readFile(join(out,'report.json'),'utf8'));
+    const summary=cli(['summary',join(out,'report.json')]);
+    assert.equal(summary.status,1,summary.stderr);
+    assert.deepEqual(JSON.parse(summary.stdout),{cells:10,counts:{passed:8,'test-failed':2},interactionFailures:['pair-0-2','pair-2-0']});
     assert.equal(report.cells.length,10);assert.equal(report.cells.filter((c:any)=>c.interactionFailure).length,2);
     assert.equal(report.cells.find((c:any)=>c.id==='pair-0-2').status,'test-failed');
     assert.equal(report.cells.find((c:any)=>c.id==='pair-2-0').status,'test-failed');
@@ -92,4 +95,12 @@ test('malformed replay data is rejected without running its test command',async(
     const run=cli(['reproduce','--repo',root,'--report',file,'--cell','base','--out',join(root,'report')]);
     assert.equal(run.status,2);assert.deepEqual(await readdir(root),['bad.json']);
   }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('plan previews both merge orders without a repository',()=>{
+  const result=cli(['plan','2']);
+  assert.equal(result.status,0,result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).map((cell:{id:string})=>cell.id),
+    ['base','single-0','single-1','pair-0-1','pair-1-0']);
+  assert.equal(cli(['plan','6']).status,2);
 });

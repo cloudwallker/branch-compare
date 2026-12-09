@@ -3,7 +3,7 @@ import { open } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseCli,helpText } from './arguments.ts';
-import { getExitCode,validateReport } from './model.ts';
+import { getExitCode,makePlan,validateReport } from './model.ts';
 import { resolveRepository,runScan } from './runner.ts';
 import { ensureOutputLocation,writeArtifacts } from './output.ts';
 import { limitLog, redactText } from './redact.ts';
@@ -26,6 +26,18 @@ export async function main(input:string[]):Promise<number> {
     const args=parseCli(input);
     if(args.mode==='help'){console.log(helpText);return 0;}
     if(args.mode==='version'){console.log('0.1.0');return 0;}
+    if(args.mode==='summary'){
+      const report=await readReport(args.report);
+      const counts:Record<string,number>={};
+      for(const cell of report.cells)counts[cell.status]=(counts[cell.status]??0)+1;
+      console.log(JSON.stringify({cells:report.cells.length,counts,
+        interactionFailures:report.cells.filter(cell=>cell.interactionFailure).map(cell=>cell.id)}));
+      return getExitCode(report);
+    }
+    if(args.mode==='plan'){
+      console.log(JSON.stringify(makePlan(args.count),null,2));
+      return 0;
+    }
     const recorded=args.mode==='reproduce'?await readReport(args.report):undefined;
     if(recorded&&args.mode==='reproduce'){
       if(!recorded.cells.some(c=>c.id===args.cell))throw new Error('Choose a cell ID from the recorded report.');
