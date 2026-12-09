@@ -127,3 +127,5 @@ GitHub Actions runs the unit/integration tests, type checking, and build on Ubun
 Branch Compare is an independently designed and implemented tool for testing branch interactions. Its workflow exploration was informed by [Orca's parallel worktrees](https://github.com/stablyai/orca) and [agent-worktree's isolated agent workflow](https://github.com/nekocode/agent-worktree).
 
 [MIT](LICENSE) · Copyright © 2026 cloudwallker.
+
+Run `branch-compare plan 3` to inspect the JSON cell matrix for three candidate refs before allocating worktrees or running tests. The argument accepts 2–5 candidates.

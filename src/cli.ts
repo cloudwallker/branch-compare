@@ -3,7 +3,7 @@ import { open } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseCli,helpText } from './arguments.ts';
-import { getExitCode,validateReport } from './model.ts';
+import { getExitCode,makePlan,validateReport } from './model.ts';
 import { resolveRepository,runScan } from './runner.ts';
 import { ensureOutputLocation,writeArtifacts } from './output.ts';
 import { limitLog, redactText } from './redact.ts';
@@ -33,6 +33,10 @@ export async function main(input:string[]):Promise<number> {
       console.log(JSON.stringify({cells:report.cells.length,counts,
         interactionFailures:report.cells.filter(cell=>cell.interactionFailure).map(cell=>cell.id)}));
       return getExitCode(report);
+    }
+    if(args.mode==='plan'){
+      console.log(JSON.stringify(makePlan(args.count),null,2));
+      return 0;
     }
     const recorded=args.mode==='reproduce'?await readReport(args.report):undefined;
     if(recorded&&args.mode==='reproduce'){

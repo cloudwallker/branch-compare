@@ -3,7 +3,7 @@ import { makePlan,validateCommand } from './model.ts';
 import type { Locale,TestCommand } from './types.ts';
 
 type Common={repo:string;out:string;locale:Locale};
-export type CliArguments={mode:'help'}|{mode:'version'}|{mode:'summary';report:string}|
+export type CliArguments={mode:'help'}|{mode:'version'}|{mode:'summary';report:string}|{mode:'plan';count:number}|
   (Common&{mode:'run';base:string;refs:string[];command:TestCommand;timeoutMs:number})|
   (Common&{mode:'reproduce';report:string;cell:string;command?:TestCommand;timeoutMs?:number});
 export function parseCli(input:string[]):CliArguments {
@@ -13,6 +13,10 @@ export function parseCli(input:string[]):CliArguments {
   if(input[0]==='summary'){
     if(input.length!==2||!input[1]?.trim())throw new Error('Use summary with a report JSON path.');
     return {mode:'summary',report:input[1]};
+  }
+  if(input[0]==='plan'){
+    if(input.length!==2||!/^[2-5]$/.test(input[1]!))throw new Error('Use plan with a candidate count from 2 to 5.');
+    return {mode:'plan',count:Number(input[1])};
   }
   const mode=input[0];if(mode!=='run'&&mode!=='reproduce')throw new Error('Use run, reproduce or help.');
   const tail=input.slice(1),separator=tail.indexOf('--');
@@ -49,6 +53,9 @@ export const helpText=`Branch Compare — test branches and their ordered combin
 
 Summarize a saved result without running Git or tests:
   branch-compare summary ./report/report.json
+
+Preview the ordered cell matrix without running Git or tests:
+  branch-compare plan 3
 
 Run:
   branch-compare run --repo ./repo --base main --ref A --ref C --out ./report -- node --test
