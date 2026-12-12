@@ -3,7 +3,7 @@ import { makePlan,validateCommand } from './model.ts';
 import type { Locale,TestCommand } from './types.ts';
 
 type Common={repo:string;out:string;locale:Locale};
-export type CliArguments={mode:'help'}|{mode:'version'}|{mode:'summary';report:string;issuesOnly:boolean;byRef:boolean}|{mode:'plan';count:number}|
+export type CliArguments={mode:'help'}|{mode:'version'}|{mode:'summary';report:string;issuesOnly:boolean;byRef:boolean;slowest?:number}|{mode:'plan';count:number}|
   (Common&{mode:'run';base:string;refs:string[];command:TestCommand;timeoutMs:number})|
   (Common&{mode:'reproduce';report:string;cell:string;command?:TestCommand;timeoutMs?:number});
 export function parseCli(input:string[]):CliArguments {
@@ -11,6 +11,11 @@ export function parseCli(input:string[]):CliArguments {
   if(input[0]==='version'||input[0]==='--version')return {mode:'version'};
   if(input[0]==='--help')return {mode:'help'};
   if(input[0]==='summary'){
+    if(input.length===4 && input[1]?.trim() && input[2]==='--slowest'){
+      if(!/^(?:[1-9]|1[0-9]|2[0-6])$/.test(input[3]!))
+        throw new Error('Use summary REPORT --slowest N with N from 1 to 26.');
+      return {mode:'summary',report:input[1],issuesOnly:false,byRef:false,slowest:Number(input[3])};
+    }
     const issuesOnly=input.length===3&&input[2]==='--issues-only';
     const byRef=input.length===3&&input[2]==='--by-ref';
     if((input.length!==2&&!issuesOnly&&!byRef)||!input[1]?.trim())throw new Error('Use summary with a report JSON path and optional --issues-only or --by-ref.');
@@ -54,7 +59,7 @@ export function parseCli(input:string[]):CliArguments {
 export const helpText=`Branch Compare — test branches and their ordered combinations
 
 Summarize a saved result without running Git or tests:
-  branch-compare summary ./report/report.json [--issues-only | --by-ref]
+  branch-compare summary ./report/report.json [--issues-only | --by-ref | --slowest 3]
 
 Preview the ordered cell matrix without running Git or tests:
   branch-compare plan 3

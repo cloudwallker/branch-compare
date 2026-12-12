@@ -133,3 +133,7 @@ Run `branch-compare plan 3` to inspect the JSON cell matrix for three candidate 
 `branch-compare summary ./report/report.json --issues-only` lists non-passing cells with their IDs, status, exit codes and interaction flags. Use the IDs for replay without printing commands or logs. The scan exit code is preserved.
 
 `summary report.json --by-ref` shows each branch’s solo result and the non-passing pairs involving it in either merge order. It preserves the scan exit code.
+
+## Locate slow checks
+
+`branch-compare summary ./report/report.json --slowest 3` adds cell IDs, statuses and elapsed milliseconds for the slowest executed checks. Pick 1–26 checks. Ties follow plan order and unrun cells are omitted. No Git commands or tests run, and the original scan exit code is preserved.

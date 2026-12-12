@@ -133,3 +133,7 @@ Branch Compare 是独立设计和实现的分支交互测试工具。工作流�
 `branch-compare summary ./report/report.json --issues-only` 只列出未通过的矩阵项，保留编号、状态、退出码和分支交互失败标记。可直接按编号复现，无需打印命令或日志，退出码与扫描结果一致。
 
 `summary report.json --by-ref` 按分支显示单独测试结果和涉及它的未通过组合，保留两个合并顺序以及原扫描退出码。
+
+## 定位耗时检查
+
+`branch-compare summary ./report/report.json --slowest 3` 会列出最耗时检查的单元格 ID、状态和耗时（毫秒）。数量可选 1–26，同耗时按计划顺序排列，跳过未执行项。读取记录时不会执行 Git 或测试，退出码沿用原扫描结果。

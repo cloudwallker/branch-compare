@@ -47,7 +47,10 @@ export async function main(input:string[]):Promise<number> {
       const counts:Record<string,number>={};
       for(const cell of report.cells)counts[cell.status]=(counts[cell.status]??0)+1;
       console.log(JSON.stringify({cells:report.cells.length,counts,
-        interactionFailures:report.cells.filter(cell=>cell.interactionFailure).map(cell=>cell.id)}));
+        interactionFailures:report.cells.filter(cell=>cell.interactionFailure).map(cell=>cell.id),
+        ...(args.slowest ? {slowest:report.cells.filter(cell=>cell.status!=='not-run')
+          .sort((a,b)=>b.elapsedMs-a.elapsedMs).slice(0,args.slowest)
+          .map(({id,status,elapsedMs})=>({id,status,elapsedMs}))} : {})}));
       return getExitCode(report);
     }
     if(args.mode==='plan'){

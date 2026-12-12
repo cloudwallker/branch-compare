@@ -38,6 +38,12 @@ test('actual CLI finds a no-conflict interaction and replays pinned commits afte
     assert.deepEqual(JSON.parse(issues.stdout),report.cells.filter((c:any)=>c.status!=='passed')
       .map((c:any)=>({id:c.id,status:c.status,exitCode:c.exitCode,interactionFailure:c.interactionFailure})));
     assert.equal(cli(['summary',join(out,'report.json'),'--unexpected']).status,2);
+    const ranked=cli(['summary',join(out,'report.json'),'--slowest','3']);
+    assert.equal(ranked.status,1,ranked.stderr);
+    assert.deepEqual(JSON.parse(ranked.stdout).slowest, [...report.cells]
+      .sort((a,b)=>b.elapsedMs-a.elapsedMs).slice(0,3)
+      .map(({id,status,elapsedMs})=>({id,status,elapsedMs})));
+    assert.equal(cli(['summary',join(out,'report.json'),'--slowest','27']).status,2);
     assert.equal(report.cells.length,10);assert.equal(report.cells.filter((c:any)=>c.interactionFailure).length,2);
     assert.equal(report.cells.find((c:any)=>c.id==='pair-0-2').status,'test-failed');
     assert.equal(report.cells.find((c:any)=>c.id==='pair-2-0').status,'test-failed');
@@ -55,6 +61,8 @@ test('actual CLI finds a no-conflict interaction and replays pinned commits afte
     assert.equal(selected.status,'test-failed');assert.equal(selected.treeSha,report.cells.find((c:any)=>c.id==='pair-0-2').treeSha);
     assert.ok(replayReport.cells.filter((c:any)=>c.id!=='pair-0-2').every((c:any)=>c.status==='not-run'));
     assert.deepEqual(replayReport.refs,report.refs);
+    const timings=cli(['summary',join(root,'replay','report.json'),'--slowest','26']);
+    assert.deepEqual(JSON.parse(timings.stdout).slowest.map((item:any)=>item.id), [selected.id]);
     const redactedFile=join(root,'redacted.json');
     await writeFile(redactedFile,JSON.stringify({...report,commandRedacted:true,command:{mode:'argv',argv:['[REDACTED]']}}));
     const blockedOut=join(root,'blocked-replay');
