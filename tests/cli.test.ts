@@ -26,6 +26,13 @@ test('actual CLI finds a no-conflict interaction and replays pinned commits afte
     const summary=cli(['summary',join(out,'report.json')]);
     assert.equal(summary.status,1,summary.stderr);
     assert.deepEqual(JSON.parse(summary.stdout),{cells:10,counts:{passed:8,'test-failed':2},interactionFailures:['pair-0-2','pair-2-0']});
+    const grouped=cli(['summary',join(out,'report.json'),'--by-ref']);
+    assert.equal(grouped.status,1);
+    const byRef=JSON.parse(grouped.stdout);
+    assert.deepEqual(byRef.map((r:any)=>[r.label,r.single]),report.refs.map((ref:any)=>[ref.label,'passed']));
+    const failures=['pair-0-2','pair-2-0'].map(id=>({id,status:'test-failed',interactionFailure:true}));
+    assert.deepEqual(byRef.map((r:any)=>r.affectedPairs),[failures,[],failures]);
+    assert.equal(cli(['summary',join(out,'report.json'),'--by-ref','--issues-only']).status,2);
     const issues=cli(['summary',join(out,'report.json'),'--issues-only']);
     assert.equal(issues.status,1);
     assert.deepEqual(JSON.parse(issues.stdout),report.cells.filter((c:any)=>c.status!=='passed')

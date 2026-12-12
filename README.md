@@ -131,3 +131,5 @@ Branch Compare is an independently designed and implemented tool for testing bra
 Run `branch-compare plan 3` to inspect the JSON cell matrix for three candidate refs before allocating worktrees or running tests. The argument accepts 2–5 candidates.
 
 `branch-compare summary ./report/report.json --issues-only` lists non-passing cells with their IDs, status, exit codes and interaction flags. Use the IDs for replay without printing commands or logs. The scan exit code is preserved.
+
+`summary report.json --by-ref` shows each branch’s solo result and the non-passing pairs involving it in either merge order. It preserves the scan exit code.
