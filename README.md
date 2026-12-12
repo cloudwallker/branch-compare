@@ -129,3 +129,5 @@ Branch Compare is an independently designed and implemented tool for testing bra
 [MIT](LICENSE) · Copyright © 2026 cloudwallker.
 
 Run `branch-compare plan 3` to inspect the JSON cell matrix for three candidate refs before allocating worktrees or running tests. The argument accepts 2–5 candidates.
+
+`branch-compare summary ./report/report.json --issues-only` lists non-passing cells with their IDs, status, exit codes and interaction flags. Use the IDs for replay without printing commands or logs. The scan exit code is preserved.

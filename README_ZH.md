@@ -129,3 +129,5 @@ Branch Compare 是独立设计和实现的分支交互测试工具。工作流�
 [MIT 许可证](LICENSE) · Copyright © 2026 cloudwallker。
 
 用 `branch-compare plan 3` 可在创建工作树或执行测试前查看三个候选分支的 JSON 测试矩阵。支持 2–5 个候选分支。
+
+`branch-compare summary ./report/report.json --issues-only` 只列出未通过的矩阵项，保留编号、状态、退出码和分支交互失败标记。可直接按编号复现，无需打印命令或日志，退出码与扫描结果一致。

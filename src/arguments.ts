@@ -3,7 +3,7 @@ import { makePlan,validateCommand } from './model.ts';
 import type { Locale,TestCommand } from './types.ts';
 
 type Common={repo:string;out:string;locale:Locale};
-export type CliArguments={mode:'help'}|{mode:'version'}|{mode:'summary';report:string}|{mode:'plan';count:number}|
+export type CliArguments={mode:'help'}|{mode:'version'}|{mode:'summary';report:string;issuesOnly:boolean}|{mode:'plan';count:number}|
   (Common&{mode:'run';base:string;refs:string[];command:TestCommand;timeoutMs:number})|
   (Common&{mode:'reproduce';report:string;cell:string;command?:TestCommand;timeoutMs?:number});
 export function parseCli(input:string[]):CliArguments {
@@ -11,8 +11,9 @@ export function parseCli(input:string[]):CliArguments {
   if(input[0]==='version'||input[0]==='--version')return {mode:'version'};
   if(input[0]==='--help')return {mode:'help'};
   if(input[0]==='summary'){
-    if(input.length!==2||!input[1]?.trim())throw new Error('Use summary with a report JSON path.');
-    return {mode:'summary',report:input[1]};
+    const issuesOnly=input.length===3&&input[2]==='--issues-only';
+    if((input.length!==2&&!issuesOnly)||!input[1]?.trim())throw new Error('Use summary with a report JSON path and optional --issues-only.');
+    return {mode:'summary',report:input[1],issuesOnly};
   }
   if(input[0]==='plan'){
     if(input.length!==2||!/^[2-5]$/.test(input[1]!))throw new Error('Use plan with a candidate count from 2 to 5.');
@@ -52,7 +53,7 @@ export function parseCli(input:string[]):CliArguments {
 export const helpText=`Branch Compare — test branches and their ordered combinations
 
 Summarize a saved result without running Git or tests:
-  branch-compare summary ./report/report.json
+  branch-compare summary ./report/report.json [--issues-only]
 
 Preview the ordered cell matrix without running Git or tests:
   branch-compare plan 3

@@ -28,6 +28,12 @@ export async function main(input:string[]):Promise<number> {
     if(args.mode==='version'){console.log('0.1.0');return 0;}
     if(args.mode==='summary'){
       const report=await readReport(args.report);
+      if(args.issuesOnly){
+        const issues=report.cells.filter(cell=>cell.status!=='passed')
+          .map(({id,status,exitCode,interactionFailure})=>({id,status,exitCode,interactionFailure}));
+        console.log(JSON.stringify(issues));
+        return getExitCode(report);
+      }
       const counts:Record<string,number>={};
       for(const cell of report.cells)counts[cell.status]=(counts[cell.status]??0)+1;
       console.log(JSON.stringify({cells:report.cells.length,counts,
