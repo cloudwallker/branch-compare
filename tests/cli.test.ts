@@ -26,6 +26,13 @@ test('actual CLI finds a no-conflict interaction and replays pinned commits afte
     const summary=cli(['summary',join(out,'report.json')]);
     assert.equal(summary.status,1,summary.stderr);
     assert.deepEqual(JSON.parse(summary.stdout),{cells:10,counts:{passed:8,'test-failed':2},interactionFailures:['pair-0-2','pair-2-0']});
+    const orders=cli(['summary',join(out,'report.json'),'--orders']);
+    assert.equal(orders.status,1);
+    const comparisons=JSON.parse(orders.stdout);
+    assert.equal(comparisons.length,3);
+    assert.deepEqual(comparisons[1].orders, ['pair-0-2','pair-2-0'].map(id=>({id,status:'test-failed'})));
+    assert.equal(comparisons[1].statusChanged,false);
+    assert.equal(comparisons[1].treeChanged,false);
     const grouped=cli(['summary',join(out,'report.json'),'--by-ref']);
     assert.equal(grouped.status,1);
     const byRef=JSON.parse(grouped.stdout);
@@ -61,6 +68,9 @@ test('actual CLI finds a no-conflict interaction and replays pinned commits afte
     assert.equal(selected.status,'test-failed');assert.equal(selected.treeSha,report.cells.find((c:any)=>c.id==='pair-0-2').treeSha);
     assert.ok(replayReport.cells.filter((c:any)=>c.id!=='pair-0-2').every((c:any)=>c.status==='not-run'));
     assert.deepEqual(replayReport.refs,report.refs);
+    const partial=cli(['summary',join(root,'replay','report.json'),'--orders']);
+    assert.equal(JSON.parse(partial.stdout)[1].statusChanged,null);
+    assert.equal(JSON.parse(partial.stdout)[1].treeChanged,null);
     const timings=cli(['summary',join(root,'replay','report.json'),'--slowest','26']);
     assert.deepEqual(JSON.parse(timings.stdout).slowest.map((item:any)=>item.id), [selected.id]);
     const redactedFile=join(root,'redacted.json');

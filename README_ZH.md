@@ -137,3 +137,7 @@ Branch Compare 是独立设计和实现的分支交互测试工具。工作流�
 ## 定位耗时检查
 
 `branch-compare summary ./report/report.json --slowest 3` 会列出最耗时检查的单元格 ID、状态和耗时（毫秒）。数量可选 1–26，同耗时按计划顺序排列，跳过未执行项。读取记录时不会执行 Git 或测试，退出码沿用原扫描结果。
+
+## 对照合并顺序
+
+运行 `branch-compare summary ./report/report.json --orders`，可按分支对查看正反顺序的单元 ID 和状态。`statusChanged` 表示两次结果是否不同，`treeChanged` 表示文件树是否不同。若结果不完整或缺少树 ID，对应项返回 null。退出码沿用原扫描结果。

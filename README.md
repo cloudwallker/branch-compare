@@ -137,3 +137,7 @@ Run `branch-compare plan 3` to inspect the JSON cell matrix for three candidate 
 ## Locate slow checks
 
 `branch-compare summary ./report/report.json --slowest 3` adds cell IDs, statuses and elapsed milliseconds for the slowest executed checks. Pick 1–26 checks. Ties follow plan order and unrun cells are omitted. No Git commands or tests run, and the original scan exit code is preserved.
+
+## Compare merge orders
+
+Run `branch-compare summary ./report/report.json --orders` to see each branch pair once, with both cell IDs and statuses. Check `statusChanged` for different outcomes and `treeChanged` for different file trees. A null value means the comparison lacks both completed outcomes or both tree IDs, respectively. The scan exit code is preserved.

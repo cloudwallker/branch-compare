@@ -3,7 +3,7 @@ import { makePlan,validateCommand } from './model.ts';
 import type { Locale,TestCommand } from './types.ts';
 
 type Common={repo:string;out:string;locale:Locale};
-export type CliArguments={mode:'help'}|{mode:'version'}|{mode:'summary';report:string;issuesOnly:boolean;byRef:boolean;slowest?:number}|{mode:'plan';count:number}|
+export type CliArguments={mode:'help'}|{mode:'version'}|{mode:'summary';report:string;issuesOnly:boolean;byRef:boolean;orders?:boolean;slowest?:number}|{mode:'plan';count:number}|
   (Common&{mode:'run';base:string;refs:string[];command:TestCommand;timeoutMs:number})|
   (Common&{mode:'reproduce';report:string;cell:string;command?:TestCommand;timeoutMs?:number});
 export function parseCli(input:string[]):CliArguments {
@@ -16,9 +16,11 @@ export function parseCli(input:string[]):CliArguments {
         throw new Error('Use summary REPORT --slowest N with N from 1 to 26.');
       return {mode:'summary',report:input[1],issuesOnly:false,byRef:false,slowest:Number(input[3])};
     }
+    if(input.length===3 && input[1]?.trim() && input[2]==='--orders')
+      return {mode:'summary',report:input[1],issuesOnly:false,byRef:false,orders:true};
     const issuesOnly=input.length===3&&input[2]==='--issues-only';
     const byRef=input.length===3&&input[2]==='--by-ref';
-    if((input.length!==2&&!issuesOnly&&!byRef)||!input[1]?.trim())throw new Error('Use summary with a report JSON path and optional --issues-only or --by-ref.');
+    if((input.length!==2&&!issuesOnly&&!byRef)||!input[1]?.trim())throw new Error('Use summary with a report JSON path and optional --issues-only , --by-ref, --orders or --slowest N.');
     return {mode:'summary',report:input[1],issuesOnly,byRef};
   }
   if(input[0]==='plan'){
@@ -59,7 +61,7 @@ export function parseCli(input:string[]):CliArguments {
 export const helpText=`Branch Compare — test branches and their ordered combinations
 
 Summarize a saved result without running Git or tests:
-  branch-compare summary ./report/report.json [--issues-only | --by-ref | --slowest 3]
+  branch-compare summary ./report/report.json [--issues-only | --by-ref | --orders | --slowest 3]
 
 Preview the ordered cell matrix without running Git or tests:
   branch-compare plan 3

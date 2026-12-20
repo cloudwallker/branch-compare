@@ -28,6 +28,22 @@ export async function main(input:string[]):Promise<number> {
     if(args.mode==='version'){console.log('0.1.0');return 0;}
     if(args.mode==='summary'){
       const report=await readReport(args.report);
+      if(args.orders){
+        const pairs=report.cells.filter(cell=>cell.kind==='pair');
+        const rows=pairs.filter(c=>c.indices[0]!<c.indices[1]!).map(forward=>{
+          const [i,j]=forward.indices;
+          const reverse=pairs.find(c=>c.indices[0]===j&&c.indices[1]===i)!;
+          const comparable=[forward,reverse].every(c=>['passed','test-failed','merge-conflict'].includes(c.status));
+          return {
+            refs:forward.indices.map(index=>report.refs[index]!.label),
+            orders:[forward,reverse].map(({id,status})=>({id,status})),
+            statusChanged:comparable ? forward.status!==reverse.status : null,
+            treeChanged:forward.treeSha&&reverse.treeSha ? forward.treeSha!==reverse.treeSha : null,
+          };
+        });
+        console.log(JSON.stringify(rows));
+        return getExitCode(report);
+      }
       if(args.byRef){
         const rows=report.refs.map(({label},index)=>{
           const involved=report.cells.filter(cell=>cell.indices.includes(index));
